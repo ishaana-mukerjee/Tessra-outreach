@@ -10,19 +10,16 @@ export const metadata: Metadata = { title: "Legal notice (Impressum) · Tessra" 
 
 const CONTACT_EMAIL = "h2bridge.team@gmail.com";
 
-/* Figma frame 1:414, in English with the team's content. [Bracketed] fields are placeholders to fill in before launch. */
+/* Figma frame 1:414, in English with the team's content. Only "Munich, Germany" for now: add the full postal address under "Provider" when there is one. */
 export default function ImpressumPage() {
   return (
     <LegalPage
       title="Legal notice (Impressum)"
-      intro="Information pursuant to § 5 DDG (German Digital Services Act). Please complete the [bracketed] fields before the site goes public."
+      intro="Information pursuant to § 5 DDG (German Digital Services Act)."
       waves={[W.start, W.headerEnd, W.bodyEnd, W.footerEnd]}
       sections={[
-        { heading: "Provider", lines: ["Tessra team", "[Postal address — to be added]"] },
-        {
-          heading: "Legal form",
-          lines: ["Tessra is a student founding project and not yet a registered company.", "[Legal entity / registration — to be added]"],
-        },
+        { heading: "Provider", lines: ["Tessra team", "Munich, Germany"] },
+        { heading: "Legal form", lines: ["Tessra is a student founding project and not yet a registered company."] },
         {
           heading: "Contact",
           lines: [
@@ -34,15 +31,11 @@ export default function ImpressumPage() {
             </>,
           ],
         },
-        {
-          heading: "Responsible for content",
-          lines: ["Jan-Lukas Conzelmann (team lead), on behalf of the Tessra team", "Address as above (pursuant to § 18(2) MStV)"],
-        },
+        { heading: "Responsible for content", lines: ["Jan-Lukas Conzelmann (team lead), on behalf of the Tessra team (pursuant to § 18(2) MStV)"] },
         { heading: "Team", lines: TEAM.map((p) => `${p.name}, ${p.role}`) },
         { heading: "Note", lines: ["Tessra is a prototype. All data on this website is sample data."] },
       ]}
     >
-      {/* The partner-logo band lives only on this page. */}
       <ProgrammeSupport tone="light" />
     </LegalPage>
   );

@@ -132,7 +132,7 @@ Approved 2026-12-02. Presentation only; the animation values and logic in hero.t
   - Labels, colours, button text and the thank-you screen are set in Tally, not here. Both forms use a light theme (navy text), so they must sit on **light** sections.
   - The forms' height sets their section's height, so the waves on `/contact` and `/demo` are solved for the measured form height; re-solve if the form changes length.
 - Team names, roles and emails live in `src/lib/team.ts`, shared by `/team` and the Impressum.
-- `/datenschutz` is a translation of the Figma frame. The Impressum has the team's real content. Keep the `[bracketed]` placeholders until they're filled in.
+- The Impressum has the team's real content; its address is only "Munich, Germany" for now (also under Controller in `/datenschutz`; add the full postal address to both when there is one). `/datenschutz` started as a translation of the Figma frame and was rewritten on 2026-12-03 for the services the site actually uses: Vercel (hosting), Tally (forms), PostHog (EU, cookieless, incl. session recordings), Google Fonts, plus the photo credits from section 4. If a service is added or removed, update the matching section there.
 
 ### 9. Tracking
 
@@ -186,6 +186,10 @@ Every event goes through `track()` in `src/lib/track.ts`, which sends it to Post
 | `contact_form_submit` | /contact | Form | Tally contact form (`aOYDO2`): fires `form_submit` with `form: "contact"` |
 | `demo_form_submit` | /demo | Form | Tally demo form (`kb6WMj`): fires `form_submit` with `form: "demo"` |
 | `impressum_contact_email` | /impressum | Contact | Mailto h2bridge.team@gmail.com |
+| `datenschutz_controller_email` | /datenschutz | 1. Controller | Mailto h2bridge.team@gmail.com |
+| `datenschutz_rights_email` | /datenschutz | 6. Your rights | Mailto h2bridge.team@gmail.com |
+| `datenschutz_credits_pexels-fleet` | /datenschutz | 7. Image credits | Pexels photo page (fleet managers), new tab |
+| `datenschutz_credits_pexels-dispatch` | /datenschutz | 7. Image credits | Pexels photo page (dispatchers), new tab |
 | `footer_how-it-works` | all | Footer | → `/#how-it-works` |
 | `footer_who-its-for` | all | Footer | → `/#who-its-for` |
 | `footer_product-video` | all | Footer | → `/#product-video` |
