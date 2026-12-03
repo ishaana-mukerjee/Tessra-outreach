@@ -13,7 +13,7 @@ export function Nav() {
   return (
     <header className="sticky top-0 z-50 flex h-[64px] items-center justify-between bg-navy-800 px-[24px] shadow-[inset_0_-1px_0_0_#232a54] md:h-[80px] md:px-[40px] dt:px-[80px]">
       <Link href="/" aria-label="Tessra home" className="flex h-[44px] items-center" {...trackAttrs("nav_logo")}>
-        <Logo gap={10} />
+        <Logo />
       </Link>
       <nav className="flex items-center gap-[8px] md:gap-[16px]">
         <GhostButton href="/team" size="s" track="nav_our-team" className="max-md:hidden">

@@ -16,7 +16,7 @@ export function Footer({ waveTop, waveBottom }: { waveTop: WavePoint; waveBottom
       <SectionWaves top={waveTop} bottom={waveBottom} />
       <div className="relative flex w-full flex-wrap items-start gap-x-[32px] gap-y-[32px] md:gap-x-[64px] dt:flex-nowrap dt:gap-[80px]">
         <div className="flex w-full flex-col gap-[12px] dt:w-auto dt:min-w-px dt:flex-1">
-          <Logo gap={12} tracking={false} />
+          <Logo />
           <p className={`text-small ${t.data}`}>The neutral bridge for zero-emission trucks.</p>
         </div>
         <div className="flex shrink-0 flex-col whitespace-nowrap dt:gap-[12px]">

@@ -21,7 +21,7 @@ Approved 2026-12-02. Apply them to every page, including ones whose Figma frame 
 ### 1. Nav
 
 - `src/components/nav.tsx` is rendered once in `src/app/layout.tsx`, so every page gets it. Don't add it to individual pages.
-- It is sticky, 80px tall from 768px up (64px on mobile). On the right: **"Our team"** (`GhostButton`, links to `/team`) and **"Book a demo"** (`PrimaryButton`, links to `/demo`), 16px apart. Both use `size="s"` (38px tall, 8px radius). The logo and both buttons are vertically centred on 40px.
+- It is sticky, 80px tall from 768px up (64px on mobile). The logo is Figma's lockup (Tessra-prototype, node 12-286; changed 2026-12-03): the capital T is as tall as the mark, its baseline on the mark's bottom edge, 3px apart. Mark 27px from 768px up, 24px on mobile (so it fits beside "Book a demo" at 375). The footer uses the same lockup. On the right: **"Our team"** (`GhostButton`, links to `/team`) and **"Book a demo"** (`PrimaryButton`, links to `/demo`), 16px apart. Both use `size="s"` (38px tall, 8px radius). The logo and both buttons are vertically centred on 40px.
 - `GhostButton` (`src/components/button.tsx`): transparent background, 1px white/30% border, white text, same sizes and radius as `PrimaryButton`. Use it on dark backgrounds only.
 - The bottom rule is an inset shadow, not a border, so it doesn't shift the centre.
 - hero.tsx's `navOffset` (80) depends on that height (it only matters from 768px up, where the hero is pinned).
@@ -279,7 +279,7 @@ Every text element uses one of these utilities, defined with `@utility` in `src/
 | `text-display-xl` | Product video heading (code layer) | Archivo | 52 | 700 | 1.08 | −0.02em |
 | `text-eyebrow-wide` | Product video eyebrow (code layer) | Inter, uppercase | 12 | 600 | 1.3 | 0.22em |
 | `text-eyebrow-xl` | "How it works" label (Label/Overline at 40px) | Inter, uppercase | 40 | 600 | 1.3 | 0.08em |
-| `text-wordmark` | "Tessra" logo text | Archivo | 28 | 700 | normal | −0.02em (0 in the footer copy) |
+| `text-wordmark-lockup` | "Tessra" in the logo (`<Logo />`, nav and footer), from the Tessra-prototype logo frame (node 12-286): capital T as tall as the mark | Archivo | 39 (35 below 768) | 700 | 27px (24px) | 0 |
 
 **Used on the other pages, with no Figma style:**
 
