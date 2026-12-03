@@ -147,6 +147,7 @@ Every event goes through `track()` in `src/lib/track.ts`, which sends it to Post
   - `early_access_view`: once when `/demo` loads (`<TrackView event="early_access_view" />`).
   - `video_view` `{ location }`: once per page view, when the Home teaser is at least 50% visible.
   - `video_unmute` `{ location }`: "Sound on" pressed on the teaser.
+  - `video_progress` `{ location, percent, sound }`: the teaser's playback crossed 25, 50 or 75% (`percent` is 25 / 50 / 75); each mark at most once muted and once with sound per page view. A seek that jumps past a mark doesn't count.
   - `video_complete` `{ location, sound }`: the teaser played to the end; at most once muted and once with sound per page view.
   - `form_submit` `{ form, tag, location, formId }`: when a Tally form posts its `Tally.FormSubmitted` message (`form` is `demo` or `contact`). Once per page view. The iframe carries the form's `data-track` tag; clicks inside the cross-origin iframe can't be seen, so this event is the submit signal.
 - **Checking:** in dev every event is logged to the console as `[track]`, and `window.__tessraEvents` lists them all. In the browser's Network tab, events go out as POSTs to `/ingest/e/` or `/ingest/i/v0/e/` (status 200), a few seconds after they fire. Then PostHog → Activity.
@@ -173,6 +174,7 @@ Every event goes through `track()` in `src/lib/track.ts`, which sends it to Post
 | `home_product-video_seek` | Home | Product video | Seek bar (click / drag) |
 | `home_product-video_fullscreen` | Home | Product video | Full screen / exit full screen |
 | `home_product-video_surface` | Home | Product video | The picture: mouse click plays / pauses, tap shows / hides the toolbar |
+| (event) `video_progress` | Home | Product video | Teaser reached 25 / 50 / 75% (`percent`), with `location` and `sound`; once per mark per mode (muted / sound) per page view |
 | `home_product-video_book-demo` | Home | Product video | "Book a demo" under the video → `/demo` (fires `demo_cta_click`) |
 | `home_closing_contact` | Home | Closing CTA | "Contact" → `/contact` (fires `contact_click`) |
 | `team_people_email-<name>` | /team | The team | Mailto link under each person (e.g. `team_people_email-jan-lukas-conzelmann`) |

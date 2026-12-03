@@ -46,7 +46,8 @@ type FsDocument = Document & { webkitFullscreenElement?: Element | null; webkitE
  * then it stays paused). Captions from the .vtt track, drawn in our own overlay. "Sound on" pill: unmutes, restarts from
  * 0:00, then reads "Mute". Player toolbar (play/pause, time, seek bar, fullscreen) shows on mouse hover, on tap on
  * touch screens, on keyboard focus, and whenever the visitor has paused. With prefers-reduced-motion it doesn't autoplay.
- * Events: video_view (once, ≥ 50% visible), video_unmute, video_complete (once muted, once with sound).
+ * Events: video_view (once, ≥ 50% visible), video_unmute, video_progress at 25 / 50 / 75% and video_complete (each once
+ * muted and once with sound). Progress counts only when playback crosses the mark, not when a seek jumps past it.
  */
 export function TeaserVideo({ src, poster, captions, track: location }: {
   src: string;
@@ -131,6 +132,24 @@ export function TeaserVideo({ src, poster, captions, track: location }: {
     const onPause = () => setPlaying(false);
     const onMeta = () => setDur(v.duration || 0);
 
+    // progress milestones: fire when playback crosses 25 / 50 / 75% (a seek past a mark doesn't count; small steps do)
+    const MARKS = [25, 50, 75];
+    const reached = { muted: new Set<number>(), sound: new Set<number>() };
+    let lastT = v.currentTime;
+    const onProgress = () => {
+      const d = v.duration, t = v.currentTime, prev = lastT;
+      lastT = t;
+      if (!d || v.seeking || t <= prev || t - prev > 1.5) return;
+      const set = reached[v.muted ? "muted" : "sound"];
+      for (const m of MARKS) {
+        const at = (m / 100) * d;
+        if (prev < at && t >= at && !set.has(m)) {
+          set.add(m);
+          track("video_progress", { location, percent: m, sound: !v.muted });
+        }
+      }
+    };
+
     // loop by hand so the end can be counted and the black opening skipped
     const done = { muted: false, sound: false };
     const onEnded = () => {
@@ -171,6 +190,7 @@ export function TeaserVideo({ src, poster, captions, track: location }: {
     v.addEventListener("pause", onPause);
     v.addEventListener("seeked", sync);
     v.addEventListener("timeupdate", sync);
+    v.addEventListener("timeupdate", onProgress);
     v.addEventListener("ended", onEnded);
     v.addEventListener("webkitendfullscreen", onNativeFsEnd);
     document.addEventListener("fullscreenchange", onFs);
@@ -186,6 +206,7 @@ export function TeaserVideo({ src, poster, captions, track: location }: {
       v.removeEventListener("pause", onPause);
       v.removeEventListener("seeked", sync);
       v.removeEventListener("timeupdate", sync);
+      v.removeEventListener("timeupdate", onProgress);
       v.removeEventListener("ended", onEnded);
       v.removeEventListener("webkitendfullscreen", onNativeFsEnd);
       document.removeEventListener("fullscreenchange", onFs);
