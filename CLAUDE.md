@@ -136,7 +136,12 @@ Approved 2026-12-02. Presentation only; the animation values and logic in hero.t
 
 ### 9. Tracking
 
-PostHog isn't installed yet. Everything goes through `src/lib/track.ts`, so switching it on is a change in one place (`track()`).
+Every event goes through `track()` in `src/lib/track.ts`, which sends it to PostHog (`posthog-js`, set up 2026-12-03).
+- **Project:** PostHog EU cloud. Key from the env var `NEXT_PUBLIC_POSTHOG_KEY` (the public `phc_…` project key): in Vercel → Settings → Environment Variables, and in `.env.local` for local runs (git-ignored). It is inlined at build time, so a change needs a redeploy. Without it nothing is sent (events still log in dev).
+- **Start:** `initAnalytics()` runs once, from ClickTracker and from `track()` itself (page effects such as /demo's `early_access_view` run before the layout's). `defaults: "2026-08-30"`, so `$pageview` also fires on client-side navigation. Autocapture is on, so it picks up the `data-ph-capture-attribute-*` tags too.
+- **Proxy:** the browser talks to `/ingest` on our own domain (rewrites in `next.config.ts` → `eu.i.posthog.com` / `eu-assets.i.posthog.com`), so ad blockers don't drop events. `skipTrailingSlashRedirect: true` is required: PostHog's paths end in `/`, and Next's 308 redirect would lose them.
+- **Cookieless:** `persistence: "memory"`: no cookies, no local or session storage, no consent banner. A full page reload counts as a new visitor; in-app navigation keeps the same one. (PostHog's own `cookieless_mode` would count unique visitors better, but it must also be switched on in the PostHog project settings or every event is dropped.)
+- **Bots:** PostHog drops events from browsers that look automated (headless Chrome, `navigator.webdriver`). To test with Puppeteer, use a normal user agent and hide `navigator.webdriver`; don't change the site's config.
 - **Tags:** every interactive element (links, buttons, form submits, the video play control) gets `{...trackAttrs("<page>_<section>_<action>")}`, or the `track` prop on `PrimaryButton` / `GhostButton` / `FinalCta` / `TallyForm`. That sets `data-track`, `data-ph-capture-attribute-location` (`<page>_<section>`) and `data-ph-capture-attribute-cta` (`<action>`). Shared nav and footer use `nav_<action>` / `footer_<action>`. Tags are unique per page, lowercase, words joined with `-`.
 - **Clicks:** `ClickTracker` (in layout.tsx) has one document click listener. Every click on a `[data-track]` element fires `click` with `{ tag, location, cta, href, page }`.
 - **Named events:**
@@ -147,7 +152,7 @@ PostHog isn't installed yet. Everything goes through `src/lib/track.ts`, so swit
   - `video_unmute` `{ location }`: "Sound on" pressed on the teaser.
   - `video_complete` `{ location, sound }`: the teaser played to the end; at most once muted and once with sound per page view.
   - `form_submit` `{ form, tag, location, formId }`: when a Tally form posts its `Tally.FormSubmitted` message (`form` is `demo` or `contact`). Once per page view. The iframe carries the form's `data-track` tag; clicks inside the cross-origin iframe can't be seen, so this event is the submit signal.
-- **Checking:** in dev every event is logged to the console as `[track]`, and `window.__tessraEvents` lists them all.
+- **Checking:** in dev every event is logged to the console as `[track]`, and `window.__tessraEvents` lists them all. In the browser's Network tab, events go out as POSTs to `/ingest/e/` or `/ingest/i/v0/e/` (status 200), a few seconds after they fire. Then PostHog → Activity.
 - **New elements:** give each one a tag in the same pattern and add a row below.
 
 #### Tracking map

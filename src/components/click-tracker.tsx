@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { track, trackClick } from "@/lib/track";
+import { initAnalytics, track, trackClick } from "@/lib/track";
 
-/** One document-level click listener (rendered once in layout.tsx) that routes every [data-track] click to track(). */
+/** Starts PostHog, and holds one document-level click listener (rendered once in layout.tsx) that routes every [data-track] click to track(). */
 export function ClickTracker() {
   useEffect(() => {
+    initAnalytics();
     const onClick = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest<HTMLElement>("[data-track]");
       if (el) trackClick(el);

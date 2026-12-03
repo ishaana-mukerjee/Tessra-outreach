@@ -44,10 +44,18 @@ function solveProps(H: number, P: number, a: WavePoint, b: WavePoint) {
 export function SectionWaves({ top, bottom }: { top: WavePoint; bottom: WavePoint }) {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  const [hidden, setHidden] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setBox({ w: el.offsetWidth, h: el.offsetHeight }));
+    // Next keeps the page you navigated away from mounted but hidden (cacheComponents → display: none). A 0×0 box
+    // would divide by zero (NaN points, in our maths and in waves.tsx's own sizing), so while hidden waves.tsx isn't
+    // rendered and the last real size is kept for when the page shows again.
+    const ro = new ResizeObserver(() => {
+      const w = el.offsetWidth, h = el.offsetHeight;
+      setHidden(w === 0 || h === 0);
+      if (w > 0 && h > 0) setBox({ w, h });
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -66,7 +74,7 @@ export function SectionWaves({ top, bottom }: { top: WavePoint; bottom: WavePoin
       className="pointer-events-none absolute inset-x-0"
       style={{ top: -OVERHANG, bottom: -OVERHANG }}
     >
-      {props && <Waves {...props} />}
+      {props && !hidden && <Waves {...props} />}
     </div>
   );
 }

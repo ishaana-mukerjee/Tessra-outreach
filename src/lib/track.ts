@@ -1,7 +1,9 @@
+import posthog from "posthog-js";
+
 /**
- * The one tracking helper for the site. Every tracked event goes through `track()`.
- * PostHog isn't installed yet: to switch it on, call `posthog.capture(event, props)` inside `track()`
- * (and init PostHog in ClickTracker). Nothing else needs to change. See CLAUDE.md, "Tracking map".
+ * The one tracking helper for the site. Every tracked event goes through `track()`, which sends it to PostHog.
+ * PostHog: EU cloud, reached through the /ingest proxy (next.config.ts), key from NEXT_PUBLIC_POSTHOG_KEY.
+ * Cookieless: persistence "memory", so nothing is stored in cookies or local storage. See CLAUDE.md, "Tracking".
  *
  * Tags: every interactive element gets `{...trackAttrs("<page>_<section>_<action>")}`.
  * The last "_" splits the tag into location (`<page>_<section>`) and cta (`<action>`), e.g.
@@ -23,11 +25,30 @@ declare global {
   }
 }
 
+const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+let posthogStarted = false;
+
+/**
+ * Starts PostHog once, in the browser. Called by ClickTracker on load and by track() itself, because page effects
+ * (e.g. /demo's early_access_view) run before the layout's. Without the env var (e.g. local dev) nothing is sent.
+ */
+export function initAnalytics() {
+  if (posthogStarted || typeof window === "undefined" || !POSTHOG_KEY) return;
+  posthogStarted = true;
+  posthog.init(POSTHOG_KEY, {
+    api_host: "/ingest", // proxied to eu.i.posthog.com, so ad blockers don't drop events
+    ui_host: "https://eu.posthog.com",
+    defaults: "2026-08-30", // includes $pageview on client-side navigation (history_change)
+    persistence: "memory", // cookieless: no cookies, no local storage; a full reload counts as a new visitor
+  });
+}
+
 export function track(event: string, props: TrackProps = {}) {
   if (typeof window === "undefined") return;
   const payload = { ...props, page: window.location.pathname };
   (window.__tessraEvents ??= []).push({ event, props: payload });
-  // PostHog goes here later: posthog.capture(event, payload);
+  initAnalytics();
+  if (posthogStarted) posthog.capture(event, payload);
   if (process.env.NODE_ENV !== "production") console.debug("[track]", event, payload);
 }
 
