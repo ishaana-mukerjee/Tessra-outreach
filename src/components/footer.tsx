@@ -7,8 +7,7 @@ import { trackAttrs } from "@/lib/track";
 const t = tones.dark;
 const colHead = `text-eyebrow ${t.data}`;
 /* Links get 12px vertical padding below 1440 (44px tap targets); desktop keeps Figma's 12px gaps. */
-const plain = `py-[12px] text-small dt:py-0 ${t.heading}`;
-const underlined = `${plain} underline`;
+const underlined = `py-[12px] text-small underline dt:py-0 ${t.heading}`;
 
 /** Shared footer (dark). waveTop must equal the wave point at the bottom of the section above it. */
 export function Footer({ waveTop, waveBottom }: { waveTop: WavePoint; waveBottom: WavePoint }) {
@@ -22,9 +21,9 @@ export function Footer({ waveTop, waveBottom }: { waveTop: WavePoint; waveBottom
         </div>
         <div className="flex shrink-0 flex-col whitespace-nowrap dt:gap-[12px]">
           <p className={`${colHead} mb-[4px] dt:mb-0`}>Product</p>
-          <Link href="/#how-it-works" className={plain} {...trackAttrs("footer_how-it-works")}>How it works</Link>
-          <Link href="/#who-its-for" className={plain} {...trackAttrs("footer_who-its-for")}>Who it’s for</Link>
-          <Link href="/#product-video" className={plain} {...trackAttrs("footer_product-video")}>Product video</Link>
+          <Link href="/#how-it-works" className={underlined} {...trackAttrs("footer_how-it-works")}>How it works</Link>
+          <Link href="/#who-its-for" className={underlined} {...trackAttrs("footer_who-its-for")}>Who it’s for</Link>
+          <Link href="/#product-video" className={underlined} {...trackAttrs("footer_product-video")}>Product video</Link>
         </div>
         <div className="flex shrink-0 flex-col whitespace-nowrap dt:gap-[12px]">
           <p className={`${colHead} mb-[4px] dt:mb-0`}>Company</p>

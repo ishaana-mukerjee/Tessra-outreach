@@ -16,6 +16,12 @@ export type WavePoint = { x: number; slope: number };
  */
 const OVERHANG = 32;
 
+/**
+ * Below 768px the waves are faded so body text that crosses them stays readable. Keep the class in SectionWaves
+ * (max-md:opacity-35) and hero.tsx's MobileHero (which reads this value) in step. 768px and up: full opacity.
+ */
+export const MOBILE_WAVE_OPACITY = 0.35;
+
 const basis = (t: number) => [2 * t ** 3 - 3 * t ** 2 + 1, t ** 3 - 2 * t ** 2 + t, -2 * t ** 3 + 3 * t ** 2, t ** 3 - t ** 2];
 const dbasis = (t: number) => [6 * t ** 2 - 6 * t, 3 * t ** 2 - 4 * t + 1, -6 * t ** 2 + 6 * t, 3 * t ** 2 - 2 * t];
 
@@ -71,7 +77,7 @@ export function SectionWaves({ top, bottom }: { top: WavePoint; bottom: WavePoin
       aria-hidden
       data-wave-top={`${top.x},${top.slope}`}
       data-wave-bottom={`${bottom.x},${bottom.slope}`}
-      className="pointer-events-none absolute inset-x-0"
+      className="pointer-events-none absolute inset-x-0 max-md:opacity-35"
       style={{ top: -OVERHANG, bottom: -OVERHANG }}
     >
       {props && !hidden && <Waves {...props} />}

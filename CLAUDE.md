@@ -5,7 +5,7 @@ Next.js (App Router) + TypeScript + Tailwind site for Tessra. English only.
 ## Rules
 
 - **Phase 1: recreate the Figma frames exactly.** Don't restyle, "improve" or add anything unless asked. The exception is the approved design changes below: **where they conflict with Figma, they win.**
-- **Never modify the logic in `src/components/hero.tsx` or `src/components/waves.tsx`.** In hero.tsx that means the truck drawing (`timeline`, `buildScene`). How it's driven (scroll vs the mobile timer) and its presentation were changed with approval; see 7.
+- **Never modify the logic in `src/components/hero.tsx` or `src/components/waves.tsx`.** In hero.tsx that means the truck drawing (`timeline`, `buildScene`). How it's driven (scroll from 768px up; no animation below 768px) and its presentation were changed with approval; see 7.
 - **Build one page per task.** Check it on localhost before moving on.
 - **Design skills may guide layout, spacing, motion and polish, but the brand rules in this file (colours, fonts, type scale, buttons, dark/light variants) always win.** Never change brand colours or fonts because a skill suggests it.
   - Installed: Emil Kowalski's skills, as project skills in `.claude/skills/` (see `skills-lock.json`).
@@ -25,7 +25,7 @@ Approved 2026-12-02. Apply them to every page, including ones whose Figma frame 
 - `GhostButton` (`src/components/button.tsx`): transparent background, 1px white/30% border, white text, same sizes and radius as `PrimaryButton`. Use it on dark backgrounds only.
 - The bottom rule is an inset shadow, not a border, so it doesn't shift the centre.
 - hero.tsx's `navOffset` (80) depends on that height (it only matters from 768px up, where the hero is pinned).
-- **Below 768px:** "Our team" moves into a hamburger menu (`src/components/nav-menu.tsx`: "Our team" + "Book a demo", closes on Escape, link tap or navigation). "Book a demo" stays in the bar next to the hamburger, 44px tall. Side padding is 24 / 40 / 80px (mobile / tablet / desktop).
+- **Below 768px:** "Our team" moves into a hamburger menu (`src/components/nav-menu.tsx`; closes on Escape, link tap or navigation). The menu holds only "Our team", as a full-width, centred ghost button (`ghostButtonClass("m")`, 44px; changed 2026-12-03). "Book a demo" is not repeated in the menu; it stays in the bar next to the hamburger, 44px tall. Side padding is 24 / 40 / 80px (mobile / tablet / desktop).
 
 ### 2. Sections alternate dark / light
 
@@ -69,6 +69,7 @@ Contrast:
   - `slope`: its angle, given as dx/dy.
 - **The `bottom` of one section must be the same object as the `top` of the next.** For Home they all live in `src/lib/home-waves.ts`; the other pages have `team-waves.ts`, `contact-waves.ts`, `impressum-waves.ts`, `datenschutz-waves.ts` and `demo-waves.ts` in `src/lib/`. A new page gets its own file in the same shape, starting from the hero's end if it has the hero, or from any `x` / `slope` if it doesn't.
 - Colours are orange `#FF6B1A` and lavender `#8E94BE` on both tones.
+- **Below 768px the waves are at 35% opacity** (approved 2026-12-03), so text that crosses them stays readable: `max-md:opacity-35` on SectionWaves, and `MOBILE_WAVE_OPACITY` for MobileHero's wave in hero.tsx. Keep the two in step. From 768px up they are fully opaque.
 - **How it works:**
   - The wrapper extends waves.tsx 32px past both section edges, and the section's `overflow-hidden` clips it.
   - It solves waves.tsx's props so the centre line passes exactly through `top` at the top edge and `bottom` at the bottom edge.
@@ -83,7 +84,7 @@ Contrast:
 - Fleet managers and dispatchers use free photos, Pexels License (commercial use, credit not required, no model or property releases):
   - `role-fleet-managers.jpg`: Scott Barber, https://www.pexels.com/photo/38404178/. Row of black Scania trucks; Scania and Bischoff+Scheck branding visible.
   - `role-dispatchers.jpg`: Sergey Sergeev, https://www.pexels.com/photo/32845700/. Operator at a wall of monitoring screens, from behind; Cyrillic company logo on the jacket.
-- Drivers and station operators keep the photos exported from Figma, by the user's choice. Their licence is unknown.
+- Drivers and station operators keep the photos exported from Figma, by the user's choice. Their licence is unknown: the user thinks they came from Unsplash, but the photographer and page aren't known (checked 2026-12-03). They are not credited in `/datenschutz`. If the source turns up, add the credit there; if it's Unsplash+ (paid), replace the photo.
 - The other candidate photos (and their `SOURCES.md`) were deleted on 2026-12-03. No free hydrogen-station photo was found; the only real one on Unsplash is Unsplash+ (paid).
 
 ### 5. Favicon
@@ -110,12 +111,8 @@ Approved 2026-12-02. Presentation only; the animation values and logic in hero.t
 - The "01 / 03" step counter sits at the top right of the hero stage, 24px below the nav, its right edge 80px from the viewport edge (in line with "Book a demo"). IBM Plex Mono, white at 70%. It fades with the captions.
 - A soft navy radial scrim (`#0D1129` at 85% → transparent) sits behind the bottom-left caption, so the text never sits directly on the truck lines. Its opacity follows the captions.
 - **768px and up (tablet, desktop):** scroll-driven and pinned, as designed. On tablet the counter's right edge is 40px in, matching the nav.
-- **Below 768px:** `MobileHero` in hero.tsx, a normal section (not pinned, not scroll-driven), at least 80svh tall.
-  - Headline, body, "Book a demo" and "See how it works" show at once, at the top.
-  - Under them the three scenes autoplay, 4.5 s each, with a 700ms crossfade (`cubic-bezier(0.22, 1, 0.36, 1)`). The scenes are `buildScene` at progress 0.44 / 0.67 / 1 (where captions 1–3 are fully shown in the scroll story), each framed on its own trucks, depot and station.
-  - The caption and "0N / 03" counter change with each scene, with three progress dots below (44px tap targets). Tapping the scene shows the next one; tapping a dot jumps to it; either restarts the 4.5 s timer.
-  - `prefers-reduced-motion: reduce` (and the server render): scene 1, static, no dots, no timer.
-  - Below 768px the scroll loop is stopped (`matchMedia`), and `MobileHero` is memoised so the scroll story's per-frame renders never re-render its scenes.
+- **Below 768px:** `MobileHero` in hero.tsx, a plain static section (not pinned, not scroll-driven, no animation; changed 2026-12-03). It shows only the headline, body, "Book a demo" / "See how it works" and the trust line, over the background wave (faded, see 3). No truck scenes, captions, "0N / 03" counter or progress dots.
+  - Below 768px the scroll loop is stopped (`matchMedia`), and `MobileHero` is memoised so the scroll story's per-frame renders never re-render it.
 
 ### 8. Links and pages
 
@@ -132,7 +129,7 @@ Approved 2026-12-02. Presentation only; the animation values and logic in hero.t
   - Labels, colours, button text and the thank-you screen are set in Tally, not here. Both forms use a light theme (navy text), so they must sit on **light** sections.
   - The forms' height sets their section's height, so the waves on `/contact` and `/demo` are solved for the measured form height; re-solve if the form changes length.
 - Team names, roles and emails live in `src/lib/team.ts`, shared by `/team` and the Impressum.
-- The Impressum has the team's real content; its address is only "Munich, Germany" for now (also under Controller in `/datenschutz`; add the full postal address to both when there is one). `/datenschutz` started as a translation of the Figma frame and was rewritten on 2026-12-03 for the services the site actually uses: Vercel (hosting), Tally (forms), PostHog (EU, cookieless, incl. session recordings), Google Fonts, plus the photo credits from section 4. If a service is added or removed, update the matching section there.
+- The Impressum has the team's real content; its address is only "Munich, Germany" for now (also under Controller in `/datenschutz`; add the full postal address to both when there is one). `/datenschutz` started as a translation of the Figma frame and was rewritten on 2026-12-03 for the services the site actually uses: Vercel (hosting), Tally (forms), PostHog (EU, cookieless, incl. session recordings, kept on by the user's choice on 2026-12-03), Google Fonts, plus the photo credits from section 4. If a service is added or removed, update the matching section there.
 
 ### 9. Tracking
 
@@ -164,14 +161,11 @@ Every event goes through `track()` in `src/lib/track.ts`, which sends it to Post
 | `nav_book-demo` | all | Nav | "Book a demo" → `/demo` (fires `demo_cta_click`) |
 | `nav_menu` | all | Nav (mobile) | Hamburger: opens / closes the menu |
 | `nav-menu_our-team` | all | Nav menu (mobile) | "Our team" → `/team` |
-| `nav-menu_book-demo` | all | Nav menu (mobile) | "Book a demo" → `/demo` (fires `demo_cta_click`) |
 | `home_hero_book-demo` | Home | Hero | "Book a demo" → `/demo` (fires `demo_cta_click`) |
 | `home_hero_how-it-works` | Home | Hero | "See how it works" → scrolls to Product video (`#product-video`) |
 | `home_hero_skip-intro` | Home | Hero | "Skip intro ↓" → scrolls past the hero |
 | `home_hero-mobile_book-demo` | Home | Hero (mobile) | "Book a demo" → `/demo` (fires `demo_cta_click`) |
 | `home_hero-mobile_how-it-works` | Home | Hero (mobile) | "See how it works" → scrolls to Product video (`#product-video`) |
-| `home_hero-mobile_next-scene` | Home | Hero (mobile) | Tap the scene: next scene |
-| `home_hero-mobile_scene-1` … `-3` | Home | Hero (mobile) | Progress dots: jump to scene 1–3 |
 | `home_product-video_sound-on` | Home | Product video | "Sound on" pill: unmutes, restarts from 0:00 (fires `video_unmute`) |
 | `home_product-video_mute` | Home | Product video | "Mute" pill: mutes, keeps playing |
 | `home_product-video_play` | Home | Product video | Toolbar play button (also when paused by clicking the picture) |
@@ -316,7 +310,7 @@ The legal body text is 18/1.6 in Figma; it uses `text-body-lg` (18/1.55).
 | `text-body-xl` | 20 | 20 | 18 |
 | `text-mono-number` | 28 | 28 | 24 |
 
-The mobile hero (inline styles in hero.tsx, exempt like the rest of the hero) uses 40px headline, 16px body, 20px captions.
+The mobile hero (inline styles in hero.tsx, exempt like the rest of the hero) uses 40px headline, 16px body, 12px trust line.
 
 Before adding a style, check that none of these fits.
 

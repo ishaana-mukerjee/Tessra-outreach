@@ -29,9 +29,12 @@ export function PrimaryButton({ href, children, size = "m", className = "", trac
  * Ghost button for dark backgrounds (approved design change): transparent, 1px white/30% border, white text.
  * Same sizes and radius as PrimaryButton; the border sits inside the height (border-box).
  */
+/** Ghost button classes, for links that need their own props (e.g. onClick in the mobile nav menu). */
+export const ghostButtonClass = (size: "m" | "s" = "m") => `${base} border border-white/30 bg-transparent text-white ${sizing(size)}`;
+
 export function GhostButton({ href, children, size = "m", className = "", track }: Props) {
   return (
-    <Link href={href} className={`${base} border border-white/30 bg-transparent text-white ${sizing(size)} ${className}`} {...(track ? trackAttrs(track) : {})}>
+    <Link href={href} className={`${ghostButtonClass(size)} ${className}`} {...(track ? trackAttrs(track) : {})}>
       {children}
     </Link>
   );

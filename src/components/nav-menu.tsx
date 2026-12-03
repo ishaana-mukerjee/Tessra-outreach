@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { primaryButtonClass } from "./button";
+import { ghostButtonClass } from "./button";
 import { trackAttrs } from "@/lib/track";
 
 /**
- * Mobile (< 768px) hamburger and its dropdown: "Our team" + "Book a demo".
- * "Book a demo" also stays visible in the bar next to the hamburger (nav.tsx).
+ * Mobile (< 768px) hamburger and its dropdown: "Our team" only, as a full-width ghost button (same style as the
+ * desktop nav's). "Book a demo" isn't repeated here; it stays visible in the bar next to the hamburger (nav.tsx).
  */
 export function NavMenu() {
   const [open, setOpen] = useState(false);
@@ -45,12 +45,9 @@ export function NavMenu() {
         </svg>
       </button>
       {open && (
-        <div id="nav-menu" className="absolute inset-x-0 top-full flex flex-col gap-[8px] border-b border-navy-700 bg-navy-800 px-[24px] pb-[24px] pt-[8px] shadow-[0_12px_24px_rgba(0,0,0,0.35)]">
-          <Link href="/team" onClick={() => setOpen(false)} className="flex h-[48px] items-center text-h4 text-white" {...trackAttrs("nav-menu_our-team")}>
+        <div id="nav-menu" className="absolute inset-x-0 top-full flex flex-col border-b border-navy-700 bg-navy-800 px-[24px] pb-[24px] pt-[16px] shadow-[0_12px_24px_rgba(0,0,0,0.35)]">
+          <Link href="/team" onClick={() => setOpen(false)} className={`${ghostButtonClass("m")} w-full`} {...trackAttrs("nav-menu_our-team")}>
             Our team
-          </Link>
-          <Link href="/demo" onClick={() => setOpen(false)} className={`${primaryButtonClass("m")} w-full`} {...trackAttrs("nav-menu_book-demo")}>
-            Book a demo
           </Link>
         </div>
       )}

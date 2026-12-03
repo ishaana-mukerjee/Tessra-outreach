@@ -2,6 +2,7 @@
 import { defineProperties } from "./figma-shim";
 import * as React from "react";
 import { trackAttrs } from "@/lib/track";
+import { MOBILE_WAVE_OPACITY } from "./section-waves";
 
 /**
  * Tessra – scroll-driven hero story for a Figma Sites code layer.
@@ -255,56 +256,31 @@ function buildScene(p: number, W: number, H: number): Shape[] {
 }
 
 const MOBILE_QUERY = "(max-width: 767.98px)";
-/** Mobile scenes: the progress values where caption 1, 2 and 3 are fully shown in the scroll story. */
-const SCENES = [0.44, 0.67, 1];
-const SCENE_MS = 4500;
-
-/** The scene's solids (closed, ink-outlined: trucks, depot, station) frame each mobile scene; road lines are ignored. */
-function sceneView(shapes: Shape[]) {
-  let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
-  shapes.forEach((sh) => { if (!sh.closed || sh.stroke !== C.ink) return; sh.pts.forEach((q) => { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); }); });
-  const pad = 0.06 * (c - a);
-  return `${(a - pad).toFixed(0)} ${(b - pad).toFixed(0)} ${(c - a + 2 * pad).toFixed(0)} ${(d - b + 2 * pad).toFixed(0)}`;
-}
 
 /**
- * Below 768px: a normal section (not pinned, not scroll-driven). Headline and "Book a demo" show at once; under them
- * the three scenes autoplay (4.5 s each, crossfade), with caption, "0N / 03" counter and dots. Tap the scene or a dot
- * to jump. prefers-reduced-motion: the first scene, static. Draws with the same buildScene as the scroll story.
+ * Below 768px: a plain, static section (not pinned, not scroll-driven, no truck scenes): headline, body,
+ * "Book a demo" / "See how it works" and the trust line, over the same background wave as the scroll story.
  */
-function MobileHero({ headline, body, trust, primaryLabel, primaryHref, secondaryLabel, secondaryHref, goTo, captions }: {
+function MobileHero({ headline, body, trust, primaryLabel, primaryHref, secondaryLabel, secondaryHref, goTo }: {
   headline: string; body: string; trust: string; primaryLabel: string; primaryHref: string; secondaryLabel: string; secondaryHref: string;
-  goTo: (href: string) => (e: React.MouseEvent) => void; captions: string[];
+  goTo: (href: string) => (e: React.MouseEvent) => void;
 }) {
-  const box = React.useRef<HTMLDivElement>(null);
-  const [scene, setScene] = React.useState(0);
-  const [play, setPlay] = React.useState(false); // false on the server and with reduced motion → static first scene
-  const [size, setSize] = React.useState({ w: 375, h: 700 });
-  const scenes = React.useMemo(() => SCENES.map((p) => { const sh = buildScene(p, 1440, 820); return { sh, view: sceneView(sh) }; }), []);
-
+  const box = React.useRef<HTMLElement>(null);
+  const [size, setSize] = React.useState({ w: 375, h: 480 });
   React.useEffect(() => {
-    const mobile = window.matchMedia(MOBILE_QUERY), reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => { setPlay(mobile.matches && !reduce.matches); if (reduce.matches) setScene(0); };
-    update();
-    mobile.addEventListener("change", update); reduce.addEventListener("change", update);
-    const el = box.current, ro = new ResizeObserver(() => el && setSize({ w: el.offsetWidth, h: el.offsetHeight }));
+    const el = box.current, ro = new ResizeObserver(() => el && el.offsetWidth > 0 && setSize({ w: el.offsetWidth, h: el.offsetHeight }));
     if (el) ro.observe(el);
-    return () => { mobile.removeEventListener("change", update); reduce.removeEventListener("change", update); ro.disconnect(); };
+    return () => ro.disconnect();
   }, []);
-  React.useEffect(() => {
-    if (!play) return;
-    const t = setTimeout(() => setScene((i) => (i + 1) % 3), SCENE_MS); // restarts whenever the scene changes, so a tap resets it
-    return () => clearTimeout(t);
-  }, [play, scene]);
 
   const font = "Inter, 'Helvetica Neue', Arial, sans-serif";
   const display = "Archivo, Inter, 'Helvetica Neue', Arial, sans-serif";
-  const fadeT = play ? "opacity 700ms cubic-bezier(0.22, 1, 0.36, 1)" : "none";
   const btn: React.CSSProperties = { display: "inline-flex", alignItems: "center", height: 44, padding: "0 20px", borderRadius: 8, fontSize: 16, fontWeight: 600, textDecoration: "none" };
 
   return (
-    <section ref={box} className="flex flex-col md:hidden" style={{ position: "relative", minHeight: "80svh", overflow: "hidden", padding: "40px 24px 32px", background: "linear-gradient(135deg, #0D1129 0%, #151A3A 55%, #2B2D5C 100%)", fontFamily: font, color: C.white }}>
-      <svg width="100%" height="100%" viewBox={`0 0 ${size.w} ${size.h}`} style={{ position: "absolute", inset: 0, pointerEvents: "none" }} aria-hidden>
+    <section ref={box} className="flex flex-col md:hidden" style={{ position: "relative", overflow: "hidden", padding: "48px 24px 56px", background: "linear-gradient(135deg, #0D1129 0%, #151A3A 55%, #2B2D5C 100%)", fontFamily: font, color: C.white }}>
+      {/* Waves are faded on mobile (as in SectionWaves) so text that crosses them stays readable. */}
+      <svg width="100%" height="100%" viewBox={`0 0 ${size.w} ${size.h}`} style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: MOBILE_WAVE_OPACITY }} aria-hidden>
         <polyline points={wavePath(size.h, -12, size.w / 1440)} fill="none" stroke="#FF6B1A" strokeWidth={1.25} />
         <polyline points={wavePath(size.h, 12, size.w / 1440)} fill="none" stroke="#8E94BE" strokeWidth={1.25} />
       </svg>
@@ -315,56 +291,17 @@ function MobileHero({ headline, body, trust, primaryLabel, primaryHref, secondar
           <a href={primaryHref} {...trackAttrs("home_hero-mobile_book-demo")} className="active:scale-[0.97]" style={{ ...btn, background: C.o500, color: C.n900 }}>{primaryLabel}</a>
           <a href={secondaryHref} onClick={goTo(secondaryHref)} {...trackAttrs("home_hero-mobile_how-it-works")} className="active:scale-[0.97]" style={{ ...btn, background: "rgba(255,255,255,.08)", color: C.white, border: "1px solid rgba(255,255,255,.6)" }}>{secondaryLabel}</a>
         </div>
-      </div>
-
-      <button
-        type="button"
-        aria-label={`Scene ${scene + 1} of 3. Show the next scene`}
-        disabled={!play}
-        onClick={() => setScene((i) => (i + 1) % 3)}
-        {...trackAttrs("home_hero-mobile_next-scene")}
-        style={{ position: "relative", display: "block", width: "calc(100% + 48px)", height: 220, margin: "24px -24px 0", padding: 0, border: 0, background: "none", cursor: play ? "pointer" : "default",
-          maskImage: "linear-gradient(to bottom, transparent 0, #000 14%, #000 80%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 14%, #000 80%, transparent 100%)" }}
-      >
-        {scenes.map((sc, i) => (
-          <svg key={i} viewBox={sc.view} preserveAspectRatio="xMidYMid meet" aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: i === scene ? 1 : 0, transition: fadeT }}>
-            {sc.sh.map((s, j) => {
-              const pts = s.pts.map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ");
-              const common = { stroke: s.stroke || "none", strokeWidth: s.sw || 1, strokeLinejoin: "round" as const, strokeLinecap: "round" as const, opacity: s.op ?? 1, strokeDasharray: s.dash, vectorEffect: "non-scaling-stroke" as const };
-              return s.closed ? <polygon key={j} points={pts} fill={s.fill || "none"} {...common} /> : <polyline key={j} points={pts} fill="none" {...common} />;
-            })}
-          </svg>
-        ))}
-      </button>
-
-      <div style={{ position: "relative", marginTop: 16 }}>
-        <div aria-hidden style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 13, letterSpacing: "0.08em", color: "rgba(255,255,255,0.7)" }}>{`0${scene + 1} / 03`}</div>
-        <div aria-live="polite" style={{ position: "relative", minHeight: 78, marginTop: 8 }}>
-          {captions.map((c, i) => (
-            <p key={i} aria-hidden={i !== scene} style={{ position: "absolute", left: 0, top: 0, margin: 0, fontFamily: display, fontWeight: 600, fontSize: 20, lineHeight: 1.3, opacity: i === scene ? 1 : 0, transition: fadeT }}>{c}</p>
-          ))}
-        </div>
-        {play && (
-          <div style={{ display: "flex", marginLeft: -16, marginTop: 4 }}>
-            {[0, 1, 2].map((i) => (
-              <button key={i} type="button" aria-label={`Show scene ${i + 1}`} aria-current={i === scene} onClick={() => setScene(i)} {...trackAttrs(`home_hero-mobile_scene-${i + 1}`)}
-                style={{ width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", border: 0, background: "none", padding: 0, cursor: "pointer" }}>
-                <span style={{ width: i === scene ? 20 : 8, height: 8, borderRadius: 4, background: i === scene ? C.o500 : "rgba(255,255,255,0.35)", transition: "width 300ms cubic-bezier(0.22, 1, 0.36, 1), background 300ms" }} />
-              </button>
-            ))}
-          </div>
-        )}
-        <p style={{ fontSize: 12, lineHeight: 1.4, color: C.n300, margin: "16px 0 0" }}>{trust}</p>
+        <p style={{ fontSize: 12, lineHeight: 1.4, color: C.n300, margin: "32px 0 0" }}>{trust}</p>
       </div>
     </section>
   );
 }
 
-// The scroll story re-renders every frame; MobileHero's three scene SVGs must not re-render with it (goTo and the
-// captions array are recreated each render, so compare by value and ignore goTo, which only reads navOffset).
+// The scroll story re-renders every frame; MobileHero must not re-render with it (goTo is recreated each render
+// and only reads navOffset, so it's ignored).
 const MobileHeroMemo = React.memo(MobileHero, (a, b) =>
   a.headline === b.headline && a.body === b.body && a.trust === b.trust && a.primaryLabel === b.primaryLabel && a.primaryHref === b.primaryHref &&
-  a.secondaryLabel === b.secondaryLabel && a.secondaryHref === b.secondaryHref && a.captions.join("\n") === b.captions.join("\n"));
+  a.secondaryLabel === b.secondaryLabel && a.secondaryHref === b.secondaryHref);
 
 export default function TessraHeroStory({
   headline = "Route smarter.\nDrive cleaner.",
@@ -389,7 +326,7 @@ export default function TessraHeroStory({
 
   React.useEffect(() => {
     const t = setTimeout(() => setMounted(true), 60);
-    // Below 768px the hero is the autoplaying MobileHero; the scroll-driven loop is paused there.
+    // Below 768px the hero is the static MobileHero; the scroll-driven loop is paused there.
     const mq = window.matchMedia(MOBILE_QUERY);
     let raf = 0, cur = 0, last = performance.now();
     const tick = (now: number) => {
@@ -448,7 +385,7 @@ export default function TessraHeroStory({
     <>
     <MobileHeroMemo
       headline={headline} body={body} trust={trust} primaryLabel={primaryLabel} primaryHref={primaryHref}
-      secondaryLabel={secondaryLabel} secondaryHref={secondaryHref} goTo={goTo} captions={caps}
+      secondaryLabel={secondaryLabel} secondaryHref={secondaryHref} goTo={goTo}
     />
     {/* 768px and up: the scroll-driven story */}
     <div ref={wrap} className="hidden md:block" style={{ position: "relative", width: "100%", height: "100%" }}>
