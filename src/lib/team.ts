@@ -4,6 +4,6 @@ export const TEAM = [
   { name: "Ishaana Mukerjee", role: "Design & Communication", email: "ishaana1300@gmail.com", img: "/img/team/ishaana.png" },
   { name: "Shruti Nair", role: "Product & Requirements", email: "shruti2001nair@gmail.com", img: "/img/team/shruti.png" },
   { name: "Farid Abaszade", role: "Sales & Business Development", email: "abaszadaalevel@gmail.com", img: "/img/team/farid.png" },
-  { name: "Yannik Andricek", role: "Engineering & AI", email: "yannick.an@gmx.net", img: "/img/team/yannik.png" },
+  { name: "Yannick Andricek", role: "Engineering & AI", email: "yannick.an@gmx.net", img: "/img/team/yannick.png" },
   { name: "Sofia Stukun", role: "Research & market analysis", email: "stukunsofia@gmail.com", img: "/img/team/sofia.png" },
 ] as const;
